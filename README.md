@@ -72,6 +72,15 @@ pip install -r requirements.txt
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
+## Training on Colab (GPU)
+
+A free T4 GPU is supported. See `docs/colab_training.md`, or open the
+ready-to-run notebook:
+
+https://colab.research.google.com/github/Mohit9891/Pulse_ops/blob/main/notebooks/02_colab_training.ipynb
+
+Do **not** install `requirements.lock.txt` on Colab — it pins the CPU-only torch wheel.
+
 ## Running the Phase 1 pipeline
 
 ```bash

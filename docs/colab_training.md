@@ -1,5 +1,10 @@
 # Training on Google Colab (GPU)
 
+**Ready-to-run notebook:** `notebooks/02_colab_training.ipynb`
+
+Open directly in Colab:
+https://colab.research.google.com/github/Mohit9891/Pulse_ops/blob/main/notebooks/02_colab_training.ipynb
+
 The local setup is CPU-only (`torch==2.15.0+cpu`). Colab gives a free T4 GPU
 and is a good fit for this project: the model is small, but 5 epochs on CPU
 take ~20–25 minutes, versus a few minutes on GPU.
