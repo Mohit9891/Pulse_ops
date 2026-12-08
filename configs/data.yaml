@@ -1,0 +1,29 @@
+# PulseOps data pipeline configuration (Phase 1)
+dataset:
+  name: HDFS_v1
+  # Paths are relative to the project root (D:\pulseOps)
+  structured_csv: data/sample/HDFS_2k.log_structured.csv   # dev sample (2k lines)
+  event_traces: data/raw/HDFS_v1/preprocessed/Event_traces.csv  # full dataset sessions
+  event_sequences: data/raw/EventSequence.txt              # alternative pre-grouped format
+  anomaly_labels: data/raw/HDFS_v1/preprocessed/anomaly_label.csv  # block-level labels
+  # Sample mode: when true, use structured_csv instead of full raw files
+  use_sample: false
+
+vocab:
+  pad_token: "<PAD>"
+  pad_id: 0
+  unk_token: "<UNK>"
+
+window:
+  size: 16        # HDFS sessions average ~15 events; p99 <= 20 (see notebooks)
+  stride: 4       # overlap 75%; windows of one block never cross splits
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  seed: 42        # recorded in artifacts for reproducibility (Section 20)
+
+output:
+  processed_dir: data/processed
+  artifacts_dir: artifacts

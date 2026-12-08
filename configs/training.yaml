@@ -1,0 +1,20 @@
+# Training configuration (Phase 3; Phase 2 baselines read the same split artifact)
+
+training:
+  batch_size: 64
+  epochs: 30
+  lr: 1.0e-3
+  weight_decay: 0.01
+  optimizer: adamw
+  mask_ratio: 0.15          # fraction of real events masked per sequence
+  early_stopping_patience: 5
+  seed: 42
+
+anomaly:
+  # Threshold = this percentile of anomaly scores on VALIDATION NORMAL
+  # sequences only. Test labels are never used for calibration (plan 9.3).
+  threshold_percentile: 99.0
+
+artifacts:
+  model_dir: artifacts/model
+  metrics_dir: artifacts/metrics

@@ -1,0 +1,20 @@
+# PulseOps Transformer configuration (Phase 2 placeholder — values from plan Section 8.7)
+model:
+  vocab_size: null        # set from event_vocab.json at training time
+  embed_dim: 128
+  num_heads: 4
+  num_layers: 2
+  ffn_dim: 256
+  max_seq_len: 16         # window size from data.yaml (updated from 50)
+  dropout: 0.1
+  pad_id: 0
+
+optimizer:
+  name: adamw
+  lr: 1.0e-3
+  weight_decay: 0.01
+
+training:
+  batch_size: 64
+  epochs: 30
+  mask_ratio: 0.15        # masked-event prediction (Phase 3)

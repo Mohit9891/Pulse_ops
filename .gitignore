@@ -1,0 +1,39 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# --- Environments / editors ---
+.env
+.vscode/
+.idea/
+
+# --- Data (never commit datasets) ---
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/sample/*
+!data/sample/.gitkeep
+data/synthetic/*
+data/synthetic_smoke/*
+
+# Drain3 parser state (regenerable, can be large)
+*.drain3_state.bin
+drain3.ini
+
+# --- Model artifacts (large checkpoints go to Hugging Face Hub) ---
+artifacts/model/*
+!artifacts/model/.gitkeep
+artifacts/metrics/*
+!artifacts/metrics/.gitkeep
+!artifacts/model/*.json
+
+# --- Outputs ---
+*.log
+runs/
+artifacts/logs/
