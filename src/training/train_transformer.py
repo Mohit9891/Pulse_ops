@@ -44,24 +44,33 @@ def _limit(dataset, n: int | None, seed: int):
     return Subset(dataset, idx.tolist())
 
 
-def masked_loss(model, batch, mask_id: int, ratio: float, generator=None) -> torch.Tensor:
+def masked_loss(model, batch, mask_id: int, ratio: float, generator=None, device=None) -> torch.Tensor:
+    """Mask events on CPU, then move only the masked batch to the model device.
+
+    Masking row-by-row on a CUDA tensor would force one GPU->CPU sync per row.
+    DataLoader batches are CPU tensors, so we mask there and transfer after.
+    """
+    target = device or next(model.parameters()).device
     masked_ids, labels = random_event_mask(
         batch["event_ids"], batch["mask"], mask_id, ratio, generator
     )
-    logits = model(masked_ids, batch["mask"])
+    mask = batch["mask"].to(target)
+    logits = model(masked_ids.to(target), mask)
     return F.cross_entropy(
-        logits.view(-1, logits.size(-1)), labels.view(-1), ignore_index=-100
+        logits.view(-1, logits.size(-1)), labels.to(target).view(-1), ignore_index=-100
     )
 
 
 @torch.no_grad()
-def evaluate_loss(model, loader, mask_id: int, ratio: float, max_batches: int | None = None) -> float:
+def evaluate_loss(
+    model, loader, mask_id: int, ratio: float, max_batches: int | None = None, device=None
+) -> float:
     model.eval()
     total, count = 0.0, 0
     for i, batch in enumerate(loader):
         if max_batches is not None and i >= max_batches:
             break
-        loss = masked_loss(model, batch, mask_id, ratio)
+        loss = masked_loss(model, batch, mask_id, ratio, device=device)
         total += float(loss)
         count += 1
     return total / max(1, count)
@@ -141,8 +150,7 @@ def main() -> None:
         for i, batch in enumerate(train_loader):
             if args.max_batches is not None and i >= args.max_batches:
                 break
-            batch = {k: v.to(device) for k, v in batch.items()}
-            loss = masked_loss(model, batch, mask_id, ratio, generator)
+            loss = masked_loss(model, batch, mask_id, ratio, generator, device=device)
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -150,7 +158,7 @@ def main() -> None:
             running += float(loss.detach())
             steps += 1
         train_loss = running / max(1, steps)
-        val_loss = evaluate_loss(model, val_loader, mask_id, ratio, args.max_batches)
+        val_loss = evaluate_loss(model, val_loader, mask_id, ratio, args.max_batches, device=device)
         elapsed = time.perf_counter() - t0
         scheduler.step()
 
